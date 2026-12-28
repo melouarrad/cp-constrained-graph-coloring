@@ -42,3 +42,13 @@ Depuis Python (benchmark) :
 
     python tout_tester.py                       # tableau, resultats.csv, cartes
     python model_cp_sat.py --min-gap 60         # teintes proches interdites
+
+## Données TCL réelles (non versionnées)
+
+À télécharger sur data.grandlyon.com au format GeoJSON, projection
+RGF93 (EPSG:4171), puis à placer dans `donnees/` (ignoré par Git) :
+
+- `sytral_tcl_sytral.tcllignemf_2_0_0.json` : tracés métro et funiculaire
+- `sytral_tcl_sytral.tcllignetram_2_0_0.json` : tracés tram
+- `sytral_tcl_sytral.tcllignebus_2_0_0.json` : tracés bus (garder
+  `nom_type_ligne == "Régulière"`, soit 148 lignes)

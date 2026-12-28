@@ -18,3 +18,6 @@ resultats.csv
 
 .DS_Store
 Thumbs.db
+# Données téléchargées (data.grandlyon.com), trop lourdes pour Git
+donnees/
+*:Zone.Identifier
