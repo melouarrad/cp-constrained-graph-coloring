@@ -8,6 +8,8 @@ sur priority_subset, au plus max_per_color sommets par couleur, teintes
 éloignées d'au moins min_gap entre lignes proches.
 """
 import argparse
+from itertools import combinations
+import math
 
 from ortools.sat.python import cp_model
 
@@ -30,23 +32,70 @@ def distance2_pairs(inst):
     return sorted(pairs)
 
 
+def dsatur(inst, distance2=False, all_different=False, capacity=False):
+    """Coloration gloutonne valide (pas forcément optimale) : on colorie à
+    chaque étape le sommet qui voit le plus de couleurs différentes."""
+    n = inst["n_nodes"]
+    pairs = list(inst["edges"])
+    if distance2:
+        pairs += distance2_pairs(inst)
+    if all_different:
+        pairs += combinations(set(inst["priority_subset"]), 2)
+    neighbors = [set() for _ in range(n)]
+    for i, j in pairs:
+        neighbors[i].add(j)
+        neighbors[j].add(i)
+    cap = inst["max_per_color"] if capacity else n
+    colors = [None] * n
+    seen = [set() for _ in range(n)]  # couleurs déjà prises par les voisins
+    used = [0] * n  # nombre de sommets par couleur
+    todo = set(range(n))
+    while todo:
+        v = max(todo, key=lambda u: (len(seen[u]), len(neighbors[u]), -u))
+        todo.remove(v)
+        c = next(c for c in range(n) if c not in seen[v] and used[c] < cap)
+        colors[v] = c
+        used[c] += 1
+        for u in neighbors[v]:
+            seen[u].add(c)
+    return colors
+
+
 def build_model(inst, K=None, distance2=False, all_different=False,
-                capacity=False, min_gap=None, break_symmetry=True):
+                capacity=False, min_gap=None, break_symmetry=True,
+                use_dsatur=False):
     """Retourne (model, color, k, hue). capacity=True applique max_per_color.
-    hue (None sans min_gap) donne la teinte de chaque sommet dans COLORS."""
+    hue (None sans min_gap) donne la teinte de chaque sommet dans COLORS.
+    use_dsatur=True (variante 1, sans min_gap) part d'une coloration DSATUR :
+    elle borne le nombre de couleurs et sert de solution de départ."""
     n = inst["n_nodes"]
     cap = inst["max_per_color"] if capacity else None
     if capacity and (cap is None or cap < 1):
         raise ValueError("capacity=True demande max_per_color >= 1")
     if K is not None and K < 1:
         raise ValueError("K doit valoir au moins 1")
+    if use_dsatur and (K is not None or min_gap is not None):
+        raise ValueError("DSATUR est incompatible avec K et min_gap")
 
     degree = [0] * n
     for i, j in inst["edges"]:
         degree[i] += 1
         degree[j] += 1
+    # Ordre des sommets utilisé par la cassure de symétrie.
+    order = sorted(range(n), key=lambda v: -degree[v])
+    start = None
+    if use_dsatur and n:
+        start = dsatur(inst, distance2, all_different, capacity)
+        # Renumérotation selon order, pour respecter la cassure de symétrie.
+        rank = {}
+        for v in order:
+            rank.setdefault(start[v], len(rank))
+        start = [rank[c] for c in start]
+
     if K is not None:
         k = K
+    elif start is not None:
+        k = max(start) + 1
     elif distance2 or all_different or capacity:
         k = n  # borne sûre : une couleur par sommet
     else:
@@ -57,6 +106,10 @@ def build_model(inst, K=None, distance2=False, all_different=False,
 
     model = cp_model.CpModel()
     color = [model.new_int_var(0, k - 1, f"c{v}") for v in range(n)]
+
+    if start is not None:
+        for v in range(n):
+            model.add_hint(color[v], start[v])
 
     # Adjacence : dure en variante 1, pénalisée en variante 2.
     if K is None:
@@ -113,7 +166,6 @@ def build_model(inst, K=None, distance2=False, all_different=False,
     if break_symmetry and n:
         # Les couleurs sont interchangeables : sommet de plus haut degré en
         # couleur 0, puis une nouvelle couleur vaut au plus (max précédent + 1).
-        order = sorted(range(n), key=lambda v: -degree[v])
         model.add(color[order[0]] == 0)
         highest = color[order[0]]
         for pos, v in enumerate(order[1:], 1):
@@ -137,6 +189,11 @@ def solve(inst, time_limit=30.0, params=None, **options):
     result = {"status": solver.status_name(status), "colors": None,
               "n_colors": None, "n_conflicts": None, "hues": None,
               "time": solver.wall_time, "branches": solver.num_branches}
+    # Borne inférieure prouvée : nombre de couleurs (K None) ou de conflits.
+    bound = math.ceil(solver.best_objective_bound - 1e-6)
+    if options.get("K") is None:
+        bound = max(bound, 0) + 1  # les couleurs partent de 0
+    result["bound"] = bound
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         colors = [solver.value(c) for c in color]
         result.update(colors=colors, n_colors=len(set(colors)),
@@ -185,7 +242,11 @@ def main():
     parser.add_argument("--all-different", action="store_true")
     parser.add_argument("--max-per-color", type=int)
     parser.add_argument("--min-gap", type=float, help="écart de teinte minimal")
+    parser.add_argument("--dsatur", action="store_true",
+                        help="part d'une coloration gloutonne DSATUR")
     args = parser.parse_args()
+    if args.dsatur and (args.k is not None or args.min_gap is not None):
+        parser.error("--dsatur est incompatible avec --k et --min-gap")
 
     inst = load_instance(args.instance)
     if args.max_per_color is not None:
@@ -194,7 +255,7 @@ def main():
                "all_different": args.all_different,
                "capacity": args.max_per_color is not None,
                "min_gap": args.min_gap}
-    res = solve(inst, **options)
+    res = solve(inst, use_dsatur=args.dsatur, **options)
     print(f"Statut : {res['status']} | couleurs : {res['n_colors']} | "
           f"conflits : {res['n_conflicts']} | temps : {res['time']:.3f} s")
     if res["colors"] is None:
