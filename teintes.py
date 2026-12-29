@@ -7,6 +7,14 @@ COLORS = {
     "vert clair": "#9be000", "orange": "#ff8200", "gris": "#9a9a9a",
 }
 
+# Teintes ajoutées pour le réseau complet (18 couleurs) : choisies une à une,
+# la plus éloignée possible (CIELAB) de toutes les précédentes.
+COLORS_18 = {
+    **COLORS,
+    "bleu vif": "#0000ff", "bordeaux": "#771144", "lavande": "#aaaaff",
+    "kaki": "#cccc77", "magenta": "#ff00ff", "vert menthe": "#00ee77",
+}
+
 
 def lab(hex_color):
     """Conversion sRGB vers CIELAB."""
