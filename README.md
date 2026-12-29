@@ -5,7 +5,16 @@
     pip install -r requirements.txt
     python model_cp_sat.py                            # instance TCL jouet
     python model_cp_sat.py donnees/tcl_complet.json   # réseau TCL réel (voir plus bas)
-    python model_cp_sat.py chemin/vers/myciel3.col    # instance DIMACS (à télécharger)
+    python model_cp_sat.py instances/myciel3.col      # instance DIMACS
+
+## Carte du réseau réel
+
+    python carte_reelle.py                         # donnees/tcl_complet.json
+    python carte_reelle.py donnees/tcl_jour.json -o cartes/carte_jour.png
+
+Utilise les tracés de `donnees/` (voir plus bas) et écrit
+`cartes/carte_reelle.png` : réseau entier, zoom sur le centre, et liste des
+lignes de chaque couleur.
 
 ## Format commun des instances (JSON)
 
@@ -45,6 +54,24 @@ Depuis Python (benchmark) :
 
     python tout_tester.py                       # tableau, resultats.csv, cartes
     python model_cp_sat.py --min-gap 60         # teintes proches interdites
+
+## Benchmark DIMACS
+
+    python benchmark.py                          # toutes les instances, 60 s max chacune
+    python benchmark.py myciel5 queen8_8 --temps 300
+    python benchmark.py --sans-symetrie -o resultats_dimacs_sans_sym.csv
+    python benchmark.py --dsatur -o resultats_dimacs_dsatur.csv
+
+Compare le nombre de couleurs aux valeurs connues de `instances/chi.csv` et
+écrit `resultats_dimacs.csv`. Verdicts : « chi prouvé » (optimal), « chi
+atteint » (sans preuve d'optimalité), « chi + n » (n couleurs de trop).
+Autres options : `--workers`, `--seed`.
+
+`--dsatur` (aussi dans `model_cp_sat.py`) calcule d'abord une coloration
+gloutonne, qui limite le nombre de couleurs du modèle et sert de solution de
+départ. Incompatible avec `--k` et `--min-gap`.
+
+    python graphique_benchmark.py                # cartes/benchmark.png, sans et avec DSATUR
 
 ## Données TCL réelles (non versionnées)
 
