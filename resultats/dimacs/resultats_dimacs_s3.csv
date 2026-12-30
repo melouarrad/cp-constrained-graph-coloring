@@ -1,0 +1,5 @@
+﻿instance;n;m;chi;borne_inf;dsatur;couleurs;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur
+myciel3;11;20;4;4;4;4;OPTIMAL;0.033;142;chi prouvé;60;8;3;True;False
+myciel4;23;71;5;5;5;5;OPTIMAL;0.072;0;chi prouvé;60;8;3;True;False
+myciel5;47;236;6;6;6;6;OPTIMAL;10.025;543;chi prouvé;60;8;3;True;False
+myciel6;95;755;7;5;7;7;FEASIBLE;60.026;1164;chi atteint;60;8;3;True;False

@@ -1,0 +1,19 @@
+﻿instance;n;m;chi;borne_inf;couleurs;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie
+myciel3;11;20;4;4;4;OPTIMAL;0.016;142;chi prouvé;60;8;0;True
+myciel4;23;71;5;5;5;OPTIMAL;0.033;74;chi prouvé;60;8;0;True
+myciel5;47;236;6;6;6;OPTIMAL;19.192;452;chi prouvé;60;8;0;True
+myciel6;95;755;7;5;7;FEASIBLE;60.023;2112;chi atteint;60;8;0;True
+myciel7;191;2360;8;5;8;FEASIBLE;60.059;11594;chi atteint;60;8;0;True
+queen5_5;25;160;5;5;5;OPTIMAL;0.038;321;chi prouvé;60;8;0;True
+queen6_6;36;290;7;7;7;OPTIMAL;0.109;204;chi prouvé;60;8;0;True
+queen7_7;49;476;7;7;7;OPTIMAL;0.276;810;chi prouvé;60;8;0;True
+queen8_8;64;728;9;8;9;FEASIBLE;60.026;552;chi atteint;60;8;0;True
+huck;74;301;11;11;11;OPTIMAL;0.22;140;chi prouvé;60;8;0;True
+jean;80;254;10;10;10;OPTIMAL;0.176;170;chi prouvé;60;8;0;True
+david;87;406;11;11;11;OPTIMAL;0.166;389;chi prouvé;60;8;0;True
+anna;138;493;11;11;11;OPTIMAL;0.298;16;chi prouvé;60;8;0;True
+le450_5a;450;5714;5;5;5;OPTIMAL;48.333;14021;chi prouvé;60;8;0;True
+le450_15a;450;8168;15;15;16;FEASIBLE;60.008;20728;chi + 1;60;8;0;True
+DSJC125.1;125;736;5;5;5;OPTIMAL;0.903;2370;chi prouvé;60;8;0;True
+DSJC125.5;125;3891;17;11;19;FEASIBLE;60.089;16929;chi + 2;60;8;0;True
+DSJC250.5;250;15668;28;1;-;UNKNOWN;50.397;0;aucune solution;60;8;0;True

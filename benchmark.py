@@ -15,6 +15,7 @@ from graph_loader import load_instance
 from model_cp_sat import check_options, dsatur, solve
 
 DOSSIER = Path("instances")
+RESULTATS = Path("resultats")
 CHAMPS = ["instance", "configuration", "n", "m", "chi", "borne_inf", "dsatur",
           "couleurs", "conflits", "violations", "statut", "temps_s", "branches",
           "verdict", "limite_s", "workers", "seed", "symetrie", "option_dsatur"]
@@ -182,8 +183,8 @@ def main():
                         help="part d'une coloration gloutonne DSATUR "
                              "(sans effet avec k et min-gap)")
     parser.add_argument("-o", "--sortie", type=Path,
-                        help="par défaut resultats_dimacs.csv pour les DIMACS "
-                             "sans option, sinon resultats_benchmark.csv")
+                        help="par défaut resultats/dimacs/resultats_dimacs.csv pour "
+                             "les DIMACS sans option, sinon resultats/benchmark.csv")
     args = parser.parse_args()
 
     with open(DOSSIER / "chi.csv", newline="", encoding="utf-8-sig") as f:
@@ -197,9 +198,10 @@ def main():
         simple = (all(x in connus for x in noms) and args.seeds == [0]
                   and all(not c[1] for c in args.configs)
                   and not args.dsatur and not args.sans_symetrie)
-        args.sortie = Path("resultats_dimacs.csv" if simple else "resultats_benchmark.csv")
+        args.sortie = RESULTATS / ("dimacs/resultats_dimacs.csv" if simple else "benchmark.csv")
 
     instances = [charger(x, connus) for x in noms]
+    args.sortie.parent.mkdir(parents=True, exist_ok=True)
     faits = preparer_sortie(args.sortie)
     erreurs = sautes = 0
     print(f"{'Instance':16}{'Configuration':28}{'Seed':>4}{'chi':>5}{'Borne':>7}"

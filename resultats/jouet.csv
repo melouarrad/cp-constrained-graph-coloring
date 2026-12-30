@@ -1,0 +1,10 @@
+﻿configuration;statut;couleurs;conflits;violations;temps_s
+Coloration propre;OPTIMAL;7;0;0;0.02
+K = 5;OPTIMAL;5;2;0;0.031
+K = 3;OPTIMAL;3;5;0;0.032
+Distance-2;OPTIMAL;10;0;0;0.008
+Métros différents;OPTIMAL;7;0;0;0.007
+Max 3 par couleur;OPTIMAL;7;0;0;0.026
+Teintes écartées;OPTIMAL;7;0;0;0.062
+Distance-2 + teintes;OPTIMAL;10;0;0;0.069
+K = 3 + métros différents;INFEASIBLE;-;-;-;0.001

@@ -1,4 +1,4 @@
-"""Lance toutes les configurations : tableau, resultats.csv et cartes."""
+"""Lance toutes les configurations : tableau, resultats/jouet.csv et cartes."""
 import csv
 import os
 from pathlib import Path
@@ -10,6 +10,8 @@ from model_cp_sat import check_options, solve
 
 OUT_DIR = Path("cartes")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+CSV_PATH = Path("resultats/jouet.csv")
+CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 CONFIGS = [
     ("Coloration propre", []),
@@ -78,9 +80,9 @@ for name, args in CONFIGS:
             png.replace(OUT_DIR / png.name)
 
 if rows:
-    with open("resultats.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(CSV_PATH, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys(), delimiter=";")
         writer.writeheader()
         writer.writerows(rows)
 
-print(f"\nCréés : resultats.csv et les images dans {OUT_DIR}/")
+print(f"\nCréés : {CSV_PATH} et les images dans {OUT_DIR}/")

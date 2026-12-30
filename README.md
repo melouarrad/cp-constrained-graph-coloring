@@ -52,15 +52,15 @@ Depuis Python (benchmark) :
 
 ## Tout tester
 
-    python tout_tester.py                       # tableau, resultats.csv, cartes
+    python tout_tester.py                       # tableau, resultats/jouet.csv, cartes
     python model_cp_sat.py --min-gap 60         # teintes proches interdites
 
 ## Benchmark
 
     python3 benchmark.py                          # toutes les DIMACS, 60 s max chacune
     python3 benchmark.py myciel5 queen8_8 --temps 300
-    python3 benchmark.py --sans-symetrie -o resultats_dimacs_sans_sym.csv
-    python3 benchmark.py --dsatur -o resultats_dimacs_dsatur.csv
+    python3 benchmark.py --sans-symetrie -o resultats/dimacs/resultats_dimacs_sans_sym.csv
+    python3 benchmark.py --dsatur -o resultats/dimacs/resultats_dimacs_dsatur.csv
     python3 benchmark.py donnees/tcl_complet.json --seeds 0 1 2 \
         --configs propre distance2 all-different max-per-color=10 k=12
 
@@ -72,8 +72,11 @@ Chaque essai donne une ligne de CSV, vérifiée par `check_coloring` et
 `check_options`. Un essai déjà présent dans le CSV (mêmes instance,
 configuration, seed, limite, workers et options) n'est pas relancé : relancer la
 même commande reprend un run interrompu. Pour tout refaire, choisir une autre
-sortie avec `-o`. Sortie par défaut : `resultats_dimacs.csv` pour les DIMACS
-sans option, sinon `resultats_benchmark.csv`.
+sortie avec `-o`. Sortie par défaut : `resultats/dimacs/resultats_dimacs.csv`
+pour les DIMACS sans option, sinon `resultats/benchmark.csv`.
+
+Résultats TCL : `resultats/tcl_contraintes.csv` (coût des contraintes) et
+`resultats/tcl_k.csv` (conflits selon K).
 
 Verdicts sur les DIMACS sans contrainte, d'après `instances/chi.csv` :
 « chi prouvé » (optimal), « chi atteint » (sans preuve d'optimalité), « chi + n »

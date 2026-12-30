@@ -1,0 +1,14 @@
+﻿instance;configuration;n;m;chi;borne_inf;dsatur;couleurs;conflits;violations;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur
+tcl_complet;k=18;161;1738;-;0;-;18;0;0;OPTIMAL;2.33;4664;conflits minimaux;60;8;0;True;False
+tcl_complet;k=17;161;1738;-;0;-;17;1;0;FEASIBLE;60.069;4290;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=16;161;1738;-;0;-;16;4;0;FEASIBLE;60.059;4936;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=15;161;1738;-;0;-;15;9;0;FEASIBLE;60.172;5522;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=14;161;1738;-;0;-;14;14;0;FEASIBLE;60.051;4806;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=13;161;1738;-;1;-;13;21;0;FEASIBLE;60.091;5256;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=12;161;1738;-;1;-;12;25;0;FEASIBLE;60.058;4644;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=11;161;1738;-;2;-;11;36;0;FEASIBLE;60.072;5276;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=10;161;1738;-;3;-;10;43;0;FEASIBLE;60.12;5520;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=9;161;1738;-;3;-;9;58;0;FEASIBLE;60.054;6240;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=8;161;1738;-;4;-;8;82;0;FEASIBLE;60.062;6086;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=7;161;1738;-;5;-;7;103;0;FEASIBLE;60.131;6196;conflits non prouvés;60;8;0;True;False
+tcl_complet;k=6;161;1738;-;8;-;6;140;0;FEASIBLE;60.105;5920;conflits non prouvés;60;8;0;True;False

@@ -1,7 +1,7 @@
 """Graphique du benchmark : borne inférieure, chi connu, couleurs trouvées.
 
     python graphique_benchmark.py                 # sans et avec DSATUR
-    python graphique_benchmark.py resultats.csv   # un ou plusieurs CSV
+    python graphique_benchmark.py mon_run.csv     # un ou plusieurs CSV
 """
 import argparse
 import csv
@@ -68,7 +68,8 @@ def dessiner(ax, noms, lignes, limite):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csv", nargs="*", default=[
-        "resultats_dimacs.csv", "resultats_dimacs_dsatur.csv"])
+        "resultats/dimacs/resultats_dimacs.csv",
+        "resultats/dimacs/resultats_dimacs_dsatur.csv"])
     parser.add_argument("-o", "--sortie", default="cartes/benchmark.png")
     args = parser.parse_args()
 

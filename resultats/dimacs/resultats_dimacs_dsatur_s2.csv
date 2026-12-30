@@ -1,0 +1,19 @@
+﻿instance;n;m;chi;borne_inf;dsatur;couleurs;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur
+myciel3;11;20;4;4;4;4;OPTIMAL;0.029;80;chi prouvé;60;8;2;True;True
+myciel4;23;71;5;5;5;5;OPTIMAL;0.057;0;chi prouvé;60;8;2;True;True
+myciel5;47;236;6;6;6;6;OPTIMAL;5.888;38;chi prouvé;60;8;2;True;True
+myciel6;95;755;7;5;7;7;FEASIBLE;60.039;354;chi atteint;60;8;2;True;True
+myciel7;191;2360;8;5;8;8;FEASIBLE;60.053;4178;chi atteint;60;8;2;True;True
+queen5_5;25;160;5;5;5;5;OPTIMAL;0.013;0;chi prouvé;60;8;2;True;True
+queen6_6;36;290;7;7;9;7;OPTIMAL;0.167;126;chi prouvé;60;8;2;True;True
+queen7_7;49;476;7;7;11;7;OPTIMAL;0.821;60;chi prouvé;60;8;2;True;True
+queen8_8;64;728;9;8;12;10;FEASIBLE;60.172;370;chi + 1;60;8;2;True;True
+huck;74;301;11;11;11;11;OPTIMAL;0.211;394;chi prouvé;60;8;2;True;True
+jean;80;254;10;10;10;10;OPTIMAL;0.166;547;chi prouvé;60;8;2;True;True
+david;87;406;11;11;11;11;OPTIMAL;0.229;42;chi prouvé;60;8;2;True;True
+anna;138;493;11;11;11;11;OPTIMAL;0.388;426;chi prouvé;60;8;2;True;True
+le450_5a;450;5714;5;5;10;5;OPTIMAL;33.869;11953;chi prouvé;60;8;2;True;True
+le450_15a;450;8168;15;15;17;15;OPTIMAL;41.178;16347;chi prouvé;60;8;2;True;True
+DSJC125.1;125;736;5;5;6;5;OPTIMAL;0.492;214;chi prouvé;60;8;2;True;True
+DSJC125.5;125;3891;17;11;22;20;FEASIBLE;60.107;7195;chi + 3;60;8;2;True;True
+DSJC250.5;250;15668;28;11;37;36;FEASIBLE;60.152;30768;chi + 8;60;8;2;True;True
