@@ -55,17 +55,30 @@ Depuis Python (benchmark) :
     python tout_tester.py                       # tableau, resultats.csv, cartes
     python model_cp_sat.py --min-gap 60         # teintes proches interdites
 
-## Benchmark DIMACS
+## Benchmark
 
-    python benchmark.py                          # toutes les instances, 60 s max chacune
-    python benchmark.py myciel5 queen8_8 --temps 300
-    python benchmark.py --sans-symetrie -o resultats_dimacs_sans_sym.csv
-    python benchmark.py --dsatur -o resultats_dimacs_dsatur.csv
+    python3 benchmark.py                          # toutes les DIMACS, 60 s max chacune
+    python3 benchmark.py myciel5 queen8_8 --temps 300
+    python3 benchmark.py --sans-symetrie -o resultats_dimacs_sans_sym.csv
+    python3 benchmark.py --dsatur -o resultats_dimacs_dsatur.csv
+    python3 benchmark.py donnees/tcl_complet.json --seeds 0 1 2 \
+        --configs propre distance2 all-different max-per-color=10 k=12
 
-Compare le nombre de couleurs aux valeurs connues de `instances/chi.csv` et
-écrit `resultats_dimacs.csv`. Verdicts : « chi prouvé » (optimal), « chi
-atteint » (sans preuve d'optimalité), « chi + n » (n couleurs de trop).
-Autres options : `--workers`, `--seed`.
+Une instance est un nom DIMACS ou un fichier `.json` / `.col`. Configurations :
+`propre`, `distance2`, `all-different`, `max-per-color=N`, `min-gap=X`, `k=N`,
+combinables avec `+` (`distance2+max-per-color=10`).
+
+Chaque essai donne une ligne de CSV, vérifiée par `check_coloring` et
+`check_options`. Un essai déjà présent dans le CSV (mêmes instance,
+configuration, seed, limite, workers et options) n'est pas relancé : relancer la
+même commande reprend un run interrompu. Pour tout refaire, choisir une autre
+sortie avec `-o`. Sortie par défaut : `resultats_dimacs.csv` pour les DIMACS
+sans option, sinon `resultats_benchmark.csv`.
+
+Verdicts sur les DIMACS sans contrainte, d'après `instances/chi.csv` :
+« chi prouvé » (optimal), « chi atteint » (sans preuve d'optimalité), « chi + n »
+(n couleurs de trop). Avec `k=N`, `borne_inf` est un nombre de conflits.
+Autre option : `--workers` (8 par défaut).
 
 `--dsatur` (aussi dans `model_cp_sat.py`) calcule d'abord une coloration
 gloutonne, qui limite le nombre de couleurs du modèle et sert de solution de
