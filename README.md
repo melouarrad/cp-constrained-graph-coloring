@@ -88,6 +88,11 @@ gloutonne, qui limite le nombre de couleurs du modèle et sert de solution de
 départ. Incompatible avec `--k` et `--min-gap`.
 
     python graphique_benchmark.py                # cartes/benchmark.png, sans et avec DSATUR
+    python3 analyse.py                           # voir ci-dessous
+
+`analyse.py` lit les CSV de `resultats/` et écrit `cartes/contraintes.png` (coût
+des contraintes), `cartes/conflits_k.png` (conflits selon K) et le tableau
+principal, [resultats/tableau.md](resultats/tableau.md).
 
 ## Données TCL réelles (non versionnées)
 
