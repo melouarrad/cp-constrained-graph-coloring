@@ -10,6 +10,7 @@ sur priority_subset, au plus max_per_color sommets par couleur, teintes
 import argparse
 from itertools import combinations
 import math
+import time
 
 from ortools.sat.python import cp_model
 
@@ -61,13 +62,72 @@ def dsatur(inst, distance2=False, all_different=False, capacity=False):
     return colors
 
 
+def find_clique(inst, distance2=False, all_different=False, max_nodes=20000):
+    """Grande clique : sommets devant tous avoir des couleurs différentes. Sa
+    taille est donc une borne inférieure du nombre de couleurs. C'est la plus
+    grande possible si la recherche finit avant max_nodes noeuds (limite en
+    noeuds et non en temps, pour que le résultat soit reproductible)."""
+    n = inst["n_nodes"]
+    pairs = list(inst["edges"])
+    if distance2:
+        pairs += distance2_pairs(inst)
+    if all_different:
+        pairs += combinations(set(inst["priority_subset"]), 2)
+    neighbors = [set() for _ in range(n)]
+    for i, j in pairs:
+        neighbors[i].add(j)
+        neighbors[j].add(i)
+    order = sorted(range(n), key=lambda v: (-len(neighbors[v]), v))
+    rank = {v: r for r, v in enumerate(order)}
+    # Ensembles de sommets codés en entiers : le bit r est le sommet order[r].
+    masks = [sum(1 << rank[u] for u in neighbors[v]) for v in order]
+    best, nodes = [], 0
+
+    def expand(clique, candidates):
+        nonlocal best, nodes
+        nodes += 1
+        # Coloration gloutonne des candidats : c couleurs => au plus c sommets
+        # de plus dans la clique.
+        colored, c, rest = [], 0, candidates
+        while rest:
+            c += 1
+            free = rest
+            while free:
+                bit = free & -free
+                r = bit.bit_length() - 1
+                rest ^= bit
+                free = (free ^ bit) & ~masks[r]
+                colored.append((r, c))
+        for r, c in reversed(colored):
+            if len(clique) + c <= len(best) or nodes >= max_nodes:
+                return
+            if candidates & masks[r]:
+                expand(clique + [r], candidates & masks[r])
+            elif len(clique) + 1 > len(best):
+                best = clique + [r]
+            candidates &= ~(1 << r)
+
+    if n:
+        expand([], (1 << n) - 1)
+    return [order[r] for r in best]
+
+
+def clique_conflicts(size, K):
+    """Conflits inévitables dans une clique de cette taille avec K couleurs :
+    le mieux est de répartir ses sommets également entre les couleurs."""
+    q, extra = divmod(size, K)
+    return K * q * (q - 1) // 2 + extra * q
+
+
 def build_model(inst, K=None, distance2=False, all_different=False,
                 capacity=False, min_gap=None, break_symmetry=True,
-                use_dsatur=False):
+                use_dsatur=False, clique=None):
     """Retourne (model, color, k, hue). capacity=True applique max_per_color.
     hue (None sans min_gap) donne la teinte de chaque sommet dans COLORS.
     use_dsatur=True (variante 1, sans min_gap) part d'une coloration DSATUR :
-    elle borne le nombre de couleurs et sert de solution de départ."""
+    elle borne le nombre de couleurs et sert de solution de départ.
+    clique (voir find_clique) donne une borne inférieure, et ses sommets passent
+    en premier dans la cassure de symétrie, ce qui fixe leurs couleurs."""
     n = inst["n_nodes"]
     cap = inst["max_per_color"] if capacity else None
     if capacity and (cap is None or cap < 1):
@@ -82,7 +142,8 @@ def build_model(inst, K=None, distance2=False, all_different=False,
         degree[i] += 1
         degree[j] += 1
     # Ordre des sommets utilisé par la cassure de symétrie.
-    order = sorted(range(n), key=lambda v: -degree[v])
+    in_clique = set(clique or [])
+    order = sorted(range(n), key=lambda v: (v not in in_clique, -degree[v]))
     start = None
     if use_dsatur and n:
         start = dsatur(inst, distance2, all_different, capacity)
@@ -117,6 +178,8 @@ def build_model(inst, K=None, distance2=False, all_different=False,
             model.add(color[i] != color[j])
         objective = model.new_int_var(0, k - 1, "max_color")
         model.add_max_equality(objective, color)
+        if clique:
+            model.add(objective >= len(clique) - 1)
     else:
         conflicts = []
         for i, j in inst["edges"]:
@@ -125,6 +188,8 @@ def build_model(inst, K=None, distance2=False, all_different=False,
             model.add(color[i] == color[j]).only_enforce_if(conflict)
             conflicts.append(conflict)
         objective = sum(conflicts)
+        if clique:
+            model.add(objective >= clique_conflicts(len(clique), K))
     model.minimize(objective)
 
     if distance2:
@@ -177,18 +242,29 @@ def build_model(inst, K=None, distance2=False, all_different=False,
     return model, color, k, hue
 
 
-def solve(inst, time_limit=30.0, params=None, **options):
+def solve(inst, time_limit=30.0, params=None, use_clique=False, **options):
     """options : arguments de build_model. params : paramètres CP-SAT,
-    par exemple {"num_workers": 1}."""
-    model, color, _, hue = build_model(inst, **options)
+    par exemple {"num_workers": 1}. use_clique=True cherche d'abord une
+    clique ; ce temps est compris dans time_limit et dans le temps rendu."""
+    clique, clique_time = None, 0.0
+    if use_clique:
+        start = time.perf_counter()
+        # En variante 2 seule l'adjacence compte : elle seule crée des conflits.
+        strict = options.get("K") is None
+        clique = find_clique(inst, strict and options.get("distance2", False),
+                             strict and options.get("all_different", False))
+        clique_time = time.perf_counter() - start
+    model, color, _, hue = build_model(inst, clique=clique, **options)
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = time_limit
+    solver.parameters.max_time_in_seconds = max(time_limit - clique_time, 0.1)
     for name, value in (params or {}).items():
         setattr(solver.parameters, name, value)
     status = solver.solve(model)
     result = {"status": solver.status_name(status), "colors": None,
               "n_colors": None, "n_conflicts": None, "hues": None,
-              "time": solver.wall_time, "branches": solver.num_branches}
+              "time": solver.wall_time + clique_time,
+              "branches": solver.num_branches,
+              "clique": len(clique) if use_clique else None}
     # Borne inférieure prouvée : nombre de couleurs (K None) ou de conflits.
     bound = math.ceil(solver.best_objective_bound - 1e-6)
     if options.get("K") is None:
@@ -244,6 +320,8 @@ def main():
     parser.add_argument("--min-gap", type=float, help="écart de teinte minimal")
     parser.add_argument("--dsatur", action="store_true",
                         help="part d'une coloration gloutonne DSATUR")
+    parser.add_argument("--clique", action="store_true",
+                        help="cherche d'abord une clique (borne inférieure)")
     args = parser.parse_args()
     if args.dsatur and (args.k is not None or args.min_gap is not None):
         parser.error("--dsatur est incompatible avec --k et --min-gap")
@@ -255,7 +333,7 @@ def main():
                "all_different": args.all_different,
                "capacity": args.max_per_color is not None,
                "min_gap": args.min_gap}
-    res = solve(inst, use_dsatur=args.dsatur, **options)
+    res = solve(inst, use_dsatur=args.dsatur, use_clique=args.clique, **options)
     print(f"Statut : {res['status']} | couleurs : {res['n_colors']} | "
           f"conflits : {res['n_conflicts']} | temps : {res['time']:.3f} s")
     if res["colors"] is None:

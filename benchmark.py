@@ -18,9 +18,10 @@ DOSSIER = Path("instances")
 RESULTATS = Path("resultats")
 CHAMPS = ["instance", "configuration", "n", "m", "chi", "borne_inf", "dsatur",
           "couleurs", "conflits", "violations", "statut", "temps_s", "branches",
-          "verdict", "limite_s", "workers", "seed", "symetrie", "option_dsatur"]
+          "verdict", "limite_s", "workers", "seed", "symetrie", "option_dsatur",
+          "clique", "option_clique"]
 # Valeurs des colonnes absentes des CSV plus anciens.
-ANCIENS = {"configuration": "propre", "option_dsatur": "False"}
+ANCIENS = {"configuration": "propre", "option_dsatur": "False", "option_clique": "False"}
 
 
 def lire_config(texte):
@@ -62,7 +63,7 @@ def cle(r):
     """Ce qui identifie un essai pour la reprise."""
     return (r["instance"], r["configuration"], float(r["limite_s"]),
             int(r["workers"]), int(r["seed"]), str(r["symetrie"]),
-            str(r["option_dsatur"]))
+            str(r["option_dsatur"]), str(r["option_clique"]))
 
 
 def preparer_sortie(path):
@@ -141,7 +142,7 @@ def essai(nom, inst, chi, config, seed, args, use_dsatur):
     res = solve(inst, time_limit=args.temps,
                 params={"num_workers": args.workers, "random_seed": seed},
                 break_symmetry=not args.sans_symetrie, use_dsatur=use_dsatur,
-                **options)
+                use_clique=args.clique, **options)
     trouve = res["colors"] is not None
     violations = "-"
     if trouve:
@@ -160,7 +161,9 @@ def essai(nom, inst, chi, config, seed, args, use_dsatur):
         "temps_s": round(res["time"], 3), "branches": res["branches"],
         "verdict": verdict(res, violations, chi, options),
         "limite_s": args.temps, "workers": args.workers, "seed": seed,
-        "symetrie": not args.sans_symetrie, "option_dsatur": use_dsatur}
+        "symetrie": not args.sans_symetrie, "option_dsatur": use_dsatur,
+        "clique": res["clique"] if args.clique else "-",
+        "option_clique": args.clique}
 
 
 def main():
@@ -182,6 +185,9 @@ def main():
     parser.add_argument("--dsatur", action="store_true",
                         help="part d'une coloration gloutonne DSATUR "
                              "(sans effet avec k et min-gap)")
+    parser.add_argument("--clique", action="store_true",
+                        help="cherche d'abord une clique : borne inférieure et "
+                             "meilleure cassure de symétrie")
     parser.add_argument("-o", "--sortie", type=Path,
                         help="par défaut resultats/dimacs/resultats_dimacs.csv pour "
                              "les DIMACS sans option, sinon resultats/benchmark.csv")
@@ -197,7 +203,7 @@ def main():
         # graphique_benchmark.py attend une seule ligne par instance ici.
         simple = (all(x in connus for x in noms) and args.seeds == [0]
                   and all(not c[1] for c in args.configs)
-                  and not args.dsatur and not args.sans_symetrie)
+                  and not args.dsatur and not args.clique and not args.sans_symetrie)
         args.sortie = RESULTATS / ("dimacs/resultats_dimacs.csv" if simple else "benchmark.csv")
 
     instances = [charger(x, connus) for x in noms]
@@ -216,7 +222,8 @@ def main():
                         "instance": nom, "configuration": config[0],
                         "limite_s": args.temps, "workers": args.workers,
                         "seed": seed, "symetrie": not args.sans_symetrie,
-                        "option_dsatur": use_dsatur})
+                        "option_dsatur": use_dsatur,
+                        "option_clique": args.clique})
                     if identite in faits:
                         sautes += 1
                         continue

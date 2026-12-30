@@ -22,6 +22,8 @@ def titre(path, lignes):
     r = next(iter(lignes.values()))
     # Les CSV antérieurs à l'option n'ont pas la colonne option_dsatur.
     nom = "Avec DSATUR" if r.get("option_dsatur") == "True" else "Sans DSATUR"
+    if r.get("option_clique") == "True":
+        nom += " et clique"
     prouves = sum(x["statut"] == "OPTIMAL" for x in lignes.values())
     return f"{nom} : {prouves} prouvées sur {len(lignes)}"
 

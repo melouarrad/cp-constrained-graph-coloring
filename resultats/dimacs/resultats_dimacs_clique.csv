@@ -1,0 +1,55 @@
+﻿instance;configuration;n;m;chi;borne_inf;dsatur;couleurs;conflits;violations;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur;clique;option_clique
+myciel3;propre;11;20;4;4;4;4;0;0;OPTIMAL;0.047;89;chi prouvé;60;8;0;True;True;2;True
+myciel3;propre;11;20;4;4;4;4;0;0;OPTIMAL;0.036;100;chi prouvé;60;8;1;True;True;2;True
+myciel3;propre;11;20;4;4;4;4;0;0;OPTIMAL;0.038;78;chi prouvé;60;8;2;True;True;2;True
+myciel4;propre;23;71;5;5;5;5;0;0;OPTIMAL;0.155;0;chi prouvé;60;8;0;True;True;2;True
+myciel4;propre;23;71;5;5;5;5;0;0;OPTIMAL;0.087;0;chi prouvé;60;8;1;True;True;2;True
+myciel4;propre;23;71;5;5;5;5;0;0;OPTIMAL;0.076;0;chi prouvé;60;8;2;True;True;2;True
+myciel5;propre;47;236;6;6;6;6;0;0;OPTIMAL;3.52;84;chi prouvé;60;8;0;True;True;2;True
+myciel5;propre;47;236;6;6;6;6;0;0;OPTIMAL;4.999;0;chi prouvé;60;8;1;True;True;2;True
+myciel5;propre;47;236;6;6;6;6;0;0;OPTIMAL;4.716;6;chi prouvé;60;8;2;True;True;2;True
+myciel6;propre;95;755;7;5;7;7;0;0;FEASIBLE;60.039;1350;chi atteint;60;8;0;True;True;2;True
+myciel6;propre;95;755;7;5;7;7;0;0;FEASIBLE;60.024;904;chi atteint;60;8;1;True;True;2;True
+myciel6;propre;95;755;7;5;7;7;0;0;FEASIBLE;60.036;1034;chi atteint;60;8;2;True;True;2;True
+myciel7;propre;191;2360;8;5;8;8;0;0;FEASIBLE;60.044;5002;chi atteint;60;8;0;True;True;2;True
+myciel7;propre;191;2360;8;5;8;8;0;0;FEASIBLE;60.047;4586;chi atteint;60;8;1;True;True;2;True
+myciel7;propre;191;2360;8;5;8;8;0;0;FEASIBLE;60.074;360;chi atteint;60;8;2;True;True;2;True
+queen5_5;propre;25;160;5;5;5;5;0;0;OPTIMAL;0.014;0;chi prouvé;60;8;0;True;True;5;True
+queen5_5;propre;25;160;5;5;5;5;0;0;OPTIMAL;0.037;0;chi prouvé;60;8;1;True;True;5;True
+queen5_5;propre;25;160;5;5;5;5;0;0;OPTIMAL;0.022;0;chi prouvé;60;8;2;True;True;5;True
+queen6_6;propre;36;290;7;7;9;7;0;0;OPTIMAL;0.112;228;chi prouvé;60;8;0;True;True;6;True
+queen6_6;propre;36;290;7;7;9;7;0;0;OPTIMAL;0.086;106;chi prouvé;60;8;1;True;True;6;True
+queen6_6;propre;36;290;7;7;9;7;0;0;OPTIMAL;0.128;40;chi prouvé;60;8;2;True;True;6;True
+queen7_7;propre;49;476;7;7;11;7;0;0;OPTIMAL;0.391;0;chi prouvé;60;8;0;True;True;7;True
+queen7_7;propre;49;476;7;7;11;7;0;0;OPTIMAL;0.509;746;chi prouvé;60;8;1;True;True;7;True
+queen7_7;propre;49;476;7;7;11;7;0;0;OPTIMAL;0.36;176;chi prouvé;60;8;2;True;True;7;True
+queen8_8;propre;64;728;9;8;12;9;0;0;FEASIBLE;60.02;118;chi atteint;60;8;0;True;True;8;True
+queen8_8;propre;64;728;9;8;12;9;0;0;FEASIBLE;60.023;168;chi atteint;60;8;1;True;True;8;True
+queen8_8;propre;64;728;9;8;12;9;0;0;FEASIBLE;60.036;818;chi atteint;60;8;2;True;True;8;True
+huck;propre;74;301;11;11;11;11;0;0;OPTIMAL;0.028;0;chi prouvé;60;8;0;True;True;11;True
+huck;propre;74;301;11;11;11;11;0;0;OPTIMAL;0.028;0;chi prouvé;60;8;1;True;True;11;True
+huck;propre;74;301;11;11;11;11;0;0;OPTIMAL;0.026;0;chi prouvé;60;8;2;True;True;11;True
+jean;propre;80;254;10;10;10;10;0;0;OPTIMAL;0.031;0;chi prouvé;60;8;0;True;True;10;True
+jean;propre;80;254;10;10;10;10;0;0;OPTIMAL;0.027;0;chi prouvé;60;8;1;True;True;10;True
+jean;propre;80;254;10;10;10;10;0;0;OPTIMAL;0.028;0;chi prouvé;60;8;2;True;True;10;True
+david;propre;87;406;11;11;11;11;0;0;OPTIMAL;0.05;0;chi prouvé;60;8;0;True;True;11;True
+david;propre;87;406;11;11;11;11;0;0;OPTIMAL;0.052;0;chi prouvé;60;8;1;True;True;11;True
+david;propre;87;406;11;11;11;11;0;0;OPTIMAL;0.037;0;chi prouvé;60;8;2;True;True;11;True
+anna;propre;138;493;11;11;11;11;0;0;OPTIMAL;0.044;0;chi prouvé;60;8;0;True;True;11;True
+anna;propre;138;493;11;11;11;11;0;0;OPTIMAL;0.043;0;chi prouvé;60;8;1;True;True;11;True
+anna;propre;138;493;11;11;11;11;0;0;OPTIMAL;0.042;0;chi prouvé;60;8;2;True;True;11;True
+le450_5a;propre;450;5714;5;5;10;5;0;0;OPTIMAL;40.183;11770;chi prouvé;60;8;0;True;True;5;True
+le450_5a;propre;450;5714;5;5;10;5;0;0;OPTIMAL;7.05;11768;chi prouvé;60;8;1;True;True;5;True
+le450_5a;propre;450;5714;5;5;10;5;0;0;OPTIMAL;21.852;11578;chi prouvé;60;8;2;True;True;5;True
+le450_15a;propre;450;8168;15;15;17;15;0;0;OPTIMAL;27.54;5018;chi prouvé;60;8;0;True;True;15;True
+le450_15a;propre;450;8168;15;15;17;15;0;0;OPTIMAL;34.683;1166;chi prouvé;60;8;1;True;True;15;True
+le450_15a;propre;450;8168;15;15;17;15;0;0;OPTIMAL;9.888;1282;chi prouvé;60;8;2;True;True;15;True
+DSJC125.1;propre;125;736;5;5;6;5;0;0;OPTIMAL;0.44;150;chi prouvé;60;8;0;True;True;4;True
+DSJC125.1;propre;125;736;5;5;6;5;0;0;OPTIMAL;0.444;30;chi prouvé;60;8;1;True;True;4;True
+DSJC125.1;propre;125;736;5;5;6;5;0;0;OPTIMAL;0.377;40;chi prouvé;60;8;2;True;True;4;True
+DSJC125.5;propre;125;3891;17;12;22;20;0;0;FEASIBLE;60.038;5880;chi + 3;60;8;0;True;True;10;True
+DSJC125.5;propre;125;3891;17;12;22;20;0;0;FEASIBLE;60.059;6731;chi + 3;60;8;1;True;True;10;True
+DSJC125.5;propre;125;3891;17;12;22;20;0;0;FEASIBLE;60.091;6731;chi + 3;60;8;2;True;True;10;True
+DSJC250.5;propre;250;15668;28;13;37;36;0;0;FEASIBLE;60.147;28627;chi + 8;60;8;0;True;True;12;True
+DSJC250.5;propre;250;15668;28;13;37;36;0;0;FEASIBLE;60.077;28132;chi + 8;60;8;1;True;True;12;True
+DSJC250.5;propre;250;15668;28;13;37;36;0;0;FEASIBLE;60.056;26434;chi + 8;60;8;2;True;True;12;True

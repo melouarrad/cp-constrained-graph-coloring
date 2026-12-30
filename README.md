@@ -13,9 +13,13 @@ sont dans [resultats/tableau.md](resultats/tableau.md).
 ### Combien coûte chaque contrainte ?
 
 Seule la distance-2 (deux lignes qui en croisent une même troisième doivent
-être différentes) coûte des couleurs : 80 au lieu de 18. L'optimum n'est pas
-prouvé, mais il en faut au moins 70. Imposer des métros tous différents, ou au
-plus 9 lignes par couleur, n'ajoute aucune couleur.
+être différentes) coûte des couleurs : 80 au lieu de 18. Imposer des métros tous
+différents, ou au plus 9 lignes par couleur, n'ajoute aucune couleur. Les
+minimums sont tous prouvés.
+
+Pour la distance-2, la preuve vient d'une clique : 80 lignes doivent toutes être
+différentes entre elles. Sans cette information, CP-SAT s'arrêtait à « au moins
+70 » après 60 s ; avec elle (option `--clique`), il conclut en 2 s environ.
 
 ![Couleurs et temps selon la contrainte](cartes/contraintes.png)
 
@@ -33,6 +37,12 @@ Pas sur le TCL sans contrainte : DSATUR trouve déjà 18 couleurs, et CP-SAT
 apporte la preuve que c'est le minimum. Sur les 18 graphes DIMACS, CP-SAT partant
 de DSATUR utilise moins de couleurs que lui sur 8 graphes, et autant sur les 10
 autres. Il prouve l'optimum sur 12 ou 13 graphes selon le seed.
+
+Avec la clique en plus, il le prouve sur 13 graphes avec chacun des 3 seeds : le
+gain est `le450_15a`, prouvé 3 fois sur 3 au lieu d'une. Les 5 autres graphes
+restent non prouvés en 60 s : leur plus grande clique trouvée est plus petite que
+χ (2 contre 7 pour `myciel6`, 8 contre 9 pour `queen8_8`), donc elle ne suffit pas
+à conclure.
 
 La taille ne suffit pas à prévoir la difficulté : `le450_5a` (450 sommets) est
 résolu, alors que `queen8_8` (64 sommets) n'est pas prouvé en 60 s. Sur
@@ -125,7 +135,8 @@ Depuis Python (benchmark) :
     python3 benchmark.py myciel5 queen8_8 --temps 300
     python3 benchmark.py --sans-symetrie -o resultats/dimacs/resultats_dimacs_sans_sym.csv
     python3 benchmark.py --dsatur -o resultats/dimacs/resultats_dimacs_dsatur.csv
-    python3 benchmark.py donnees/tcl_complet.json --seeds 0 1 2 \
+    python3 benchmark.py --dsatur --clique -o resultats/dimacs/resultats_dimacs_clique.csv
+    python3 benchmark.py donnees/tcl_complet.json --dsatur --clique --seeds 0 1 2 \
         --configs propre distance2 all-different max-per-color=10 k=12
 
 Une instance est un nom DIMACS ou un fichier `.json` / `.col`. Configurations :
@@ -146,6 +157,12 @@ Verdicts sur les DIMACS sans contrainte, d'après `instances/chi.csv` :
 « chi prouvé » (optimal), « chi atteint » (sans preuve d'optimalité), « chi + n »
 (n couleurs de trop). Avec `k=N`, `borne_inf` est un nombre de conflits.
 Autre option : `--workers` (8 par défaut).
+
+`--clique` (aussi dans `model_cp_sat.py`) cherche d'abord un grand groupe de
+sommets devant tous être différents. Sa taille est une borne inférieure du nombre
+de couleurs, et ses sommets passent en premier dans la cassure de symétrie. Le
+temps de recherche est compris dans `temps_s`. Avec `k=N`, la clique donne un
+nombre minimal de conflits.
 
 `--dsatur` (aussi dans `model_cp_sat.py`) calcule d'abord une coloration
 gloutonne, qui limite le nombre de couleurs du modèle et sert de solution de

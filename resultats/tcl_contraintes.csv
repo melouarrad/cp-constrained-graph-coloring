@@ -1,16 +1,31 @@
-﻿instance;configuration;n;m;chi;borne_inf;dsatur;couleurs;conflits;violations;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur
-tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.552;3068;optimal;60;8;0;True;True
-tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.413;2064;optimal;60;8;1;True;True
-tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.592;2628;optimal;60;8;2;True;True
-tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.053;6609;non prouvé;60;8;0;True;True
-tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.048;7655;non prouvé;60;8;1;True;True
-tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.039;6516;non prouvé;60;8;2;True;True
-tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.648;3086;optimal;60;8;0;True;True
-tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.7;3062;optimal;60;8;1;True;True
-tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.625;3203;optimal;60;8;2;True;True
-tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;2.491;11750;optimal;60;8;0;True;True
-tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;3.058;5494;optimal;60;8;1;True;True
-tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;2.799;3558;optimal;60;8;2;True;True
-tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.045;7718;non prouvé;60;8;0;True;True
-tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.074;7584;non prouvé;60;8;1;True;True
-tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.033;7568;non prouvé;60;8;2;True;True
+﻿instance;configuration;n;m;chi;borne_inf;dsatur;couleurs;conflits;violations;statut;temps_s;branches;verdict;limite_s;workers;seed;symetrie;option_dsatur;clique;option_clique
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.552;3068;optimal;60;8;0;True;True;;False
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.413;2064;optimal;60;8;1;True;True;;False
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;1.592;2628;optimal;60;8;2;True;True;;False
+tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.053;6609;non prouvé;60;8;0;True;True;;False
+tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.048;7655;non prouvé;60;8;1;True;True;;False
+tcl_complet;distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.039;6516;non prouvé;60;8;2;True;True;;False
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.648;3086;optimal;60;8;0;True;True;;False
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.7;3062;optimal;60;8;1;True;True;;False
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;1.625;3203;optimal;60;8;2;True;True;;False
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;2.491;11750;optimal;60;8;0;True;True;;False
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;3.058;5494;optimal;60;8;1;True;True;;False
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;2.799;3558;optimal;60;8;2;True;True;;False
+tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.045;7718;non prouvé;60;8;0;True;True;;False
+tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.074;7584;non prouvé;60;8;1;True;True;;False
+tcl_complet;all-different+distance2;161;1738;-;70;80;80;0;0;FEASIBLE;60.033;7568;non prouvé;60;8;2;True;True;;False
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;0.232;0;optimal;60;8;0;True;True;18;True
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;0.206;0;optimal;60;8;1;True;True;18;True
+tcl_complet;propre;161;1738;-;18;18;18;0;0;OPTIMAL;0.344;0;optimal;60;8;2;True;True;18;True
+tcl_complet;distance2;161;1738;-;80;80;80;0;0;OPTIMAL;2.01;0;optimal;60;8;0;True;True;80;True
+tcl_complet;distance2;161;1738;-;80;80;80;0;0;OPTIMAL;1.982;0;optimal;60;8;1;True;True;80;True
+tcl_complet;distance2;161;1738;-;80;80;80;0;0;OPTIMAL;2.283;0;optimal;60;8;2;True;True;80;True
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;0.315;0;optimal;60;8;0;True;True;18;True
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;0.297;0;optimal;60;8;1;True;True;18;True
+tcl_complet;all-different;161;1738;-;18;18;18;0;0;OPTIMAL;0.286;0;optimal;60;8;2;True;True;18;True
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;1.914;0;optimal;60;8;0;True;True;18;True
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;1.919;0;optimal;60;8;1;True;True;18;True
+tcl_complet;max-per-color=9;161;1738;-;18;19;18;0;0;OPTIMAL;1.882;0;optimal;60;8;2;True;True;18;True
+tcl_complet;all-different+distance2;161;1738;-;80;80;80;0;0;OPTIMAL;2.167;0;optimal;60;8;0;True;True;80;True
+tcl_complet;all-different+distance2;161;1738;-;80;80;80;0;0;OPTIMAL;2.466;0;optimal;60;8;1;True;True;80;True
+tcl_complet;all-different+distance2;161;1738;-;80;80;80;0;0;OPTIMAL;2.148;0;optimal;60;8;2;True;True;80;True

@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 
 from graph_loader import load_instance
 from graphique_benchmark import BLEU, ENCRE, GRILLE, GRIS, ORANGE
+from model_cp_sat import clique_conflicts
 
 RESULTATS = Path("resultats")
 CARTES = Path("cartes")
@@ -28,7 +29,8 @@ NOMS = {"propre": "Sans contrainte", "all-different": "Métros différents",
 
 def lire(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{"configuration": "propre", "option_dsatur": "False", **r}
+        return [{"configuration": "propre", "option_dsatur": "False",
+                 "option_clique": "False", **r}
                 for r in csv.DictReader(f, delimiter=";")]
 
 
@@ -118,26 +120,29 @@ def graphique_contraintes(lignes, path):
     ax.set_xlim(0, max(x[1] for x in lignes_graphe) * 1.25)
     ax.grid(axis="x", color=GRILLE, lw=.8)
     ax.set_xlabel("Nombre de couleurs", color=GRIS)
-    fig.legend(handles=[
-        plt.Rectangle((0, 0), 1, 1, color=ORANGE, label="Couleurs trouvées"),
-        plt.Line2D([], [], color=BLEU, lw=0, marker="|", ms=13, mew=3,
-                   label="Borne inférieure prouvée (si différente)")],
-        loc="upper left", bbox_to_anchor=(.012, .85), ncols=2, frameon=False,
-        labelcolor=GRIS)
     fig.tight_layout(rect=(0, 0, 1, .78))
-    fig.subplots_adjust(top=.75)
+    if any(x[1] != x[2] for x in lignes_graphe):
+        fig.legend(handles=[
+            plt.Rectangle((0, 0), 1, 1, color=ORANGE, label="Couleurs trouvées"),
+            plt.Line2D([], [], color=BLEU, lw=0, marker="|", ms=13, mew=3,
+                       label="Borne inférieure prouvée (si différente)")],
+            loc="upper left", bbox_to_anchor=(.012, .85), ncols=2, frameon=False,
+            labelcolor=GRIS)
+        fig.subplots_adjust(top=.75)
+    else:
+        fig.subplots_adjust(top=.84)
     enregistrer(fig, path)
 
 
-def graphique_k(lignes, chi, path):
-    """chi : nombre minimal de couleurs sans conflit, prouvé par ailleurs."""
+def graphique_k(lignes, clique, path):
+    """clique : nombre de lignes toutes en correspondance entre elles."""
     points = {}
     for r in lignes:
         if not r["configuration"].startswith("k=") or r["conflits"] == "-":
             continue
         k, trouve = int(r["configuration"][2:]), int(r["conflits"])
-        # Sous chi couleurs, au moins un conflit est inévitable.
-        borne = max(int(r["borne_inf"]), 1 if k < chi else 0)
+        # Conflits inévitables rien que dans la clique.
+        borne = max(int(r["borne_inf"]), clique_conflicts(clique, k))
         ancien = points.get(k, (trouve, borne))
         points[k] = min(trouve, ancien[0]), max(borne, ancien[1])
     ks = sorted(points, reverse=True)
@@ -173,10 +178,11 @@ def lire_dimacs():
     """Runs DIMACS sans contrainte. Un run incomplet est écarté."""
     lignes = [r for p in sorted((RESULTATS / "dimacs").glob("*.csv")) for r in lire(p)
               if r["configuration"] == "propre" and r["symetrie"] == "True"]
-    runs = grouper(lignes, "option_dsatur", "seed", "limite_s", "workers")
+    runs = grouper(lignes, "option_dsatur", "option_clique", "seed",
+                   "limite_s", "workers")
     complet = max(len({r["instance"] for r in rs}) for rs in runs.values())
     gardees = []
-    for (option, seed, *_), rs in runs.items():
+    for (_, _, seed, *_), rs in runs.items():
         if len({r["instance"] for r in rs}) == complet:
             gardees += rs
         else:
@@ -195,12 +201,14 @@ def tableau(dimacs, tcl, path):
               f"{dimacs[0]['workers']} workers. Temps médian en secondes ; "
               "« prouvé » = nombre de seeds où l'optimum est prouvé.", "",
               "## Sans contrainte", "",
-              "« Départ » = CP-SAT part de la solution DSATUR. χ : valeur connue "
+              "« Départ » = CP-SAT part de la solution DSATUR ; « clique » = il reçoit en "
+              "plus une borne inférieure par clique. χ : valeur connue "
               "(DIMACS) ou prouvée ici (TCL, en italique).", "",
               ligne_md(["Instance", "n", "m", "Densité", "χ", "DSATUR",
                         "CP-SAT sans départ", "prouvé", "temps",
-                        "CP-SAT avec départ", "prouvé", "temps"]),
-              "|---|" + "---:|" * 11]
+                        "CP-SAT avec départ", "prouvé", "temps",
+                        "départ + clique", "prouvé", "temps"]),
+              "|---|" + "---:|" * 14]
     propres = dimacs + [r for r in tcl if r["configuration"] == "propre"]
     for (nom,), rs in grouper(propres, "instance").items():
         n, m = int(rs[0]["n"]), int(rs[0]["m"])
@@ -210,18 +218,25 @@ def tableau(dimacs, tcl, path):
             chi = f"*{prouves.pop()}*" if prouves else "?"
         glouton = next(r["dsatur"] for r in rs if r.get("dsatur"))
         cellules = [nom, n, m, nombre(2 * m / (n * (n - 1)), 2), chi, glouton]
-        for option in ("False", "True"):
-            choisies = [r for r in rs if r["option_dsatur"] == option]
+        for options in (("False", "False"), ("True", "False"), ("True", "True")):
+            choisies = [r for r in rs
+                        if (r["option_dsatur"], r["option_clique"]) == options]
             cellules += resume(choisies) if choisies else ["–"] * 3
         textes.append(ligne_md(cellules))
     textes += ["", "## Coût des contraintes sur le TCL complet", "",
                "CP-SAT part toujours de la solution DSATUR.", "",
-               ligne_md(["Contrainte", "DSATUR", "CP-SAT", "Borne inférieure",
-                         "prouvé", "temps"]), "|---|" + "---:|" * 5]
+               ligne_md(["Contrainte", "DSATUR", "CP-SAT", "Clique",
+                         "Borne sans clique", "prouvé", "temps",
+                         "Borne avec clique", "prouvé", "temps"]),
+               "|---|" + "---:|" * 9]
     for (config,), rs in grouper(tcl, "configuration").items():
-        couleurs, prouve, temps = resume(rs)
-        textes.append(ligne_md([nom_config(config), rs[0]["dsatur"], couleurs,
-                                max(int(r["borne_inf"]) for r in rs), prouve, temps]))
+        cellules = [nom_config(config), rs[0]["dsatur"], resume(rs)[0],
+                    next(r["clique"] for r in rs if r["option_clique"] == "True")]
+        for option in ("False", "True"):
+            choisies = [r for r in rs if r["option_clique"] == option]
+            cellules += [max(int(r["borne_inf"]) for r in choisies),
+                         *resume(choisies)[1:]]
+        textes.append(ligne_md(cellules))
     path.write_text("\n".join(textes) + "\n", encoding="utf-8")
     print("Créé :", path)
 
@@ -284,9 +299,12 @@ def main():
     tcl = lire(RESULTATS / "tcl_contraintes.csv")
     chi = min(int(r["couleurs"]) for r in tcl
               if r["configuration"] == "propre" and r["statut"] == "OPTIMAL")
-    graphique_contraintes(tcl, CARTES / "contraintes.png")
+    avec_clique = [r for r in tcl if r["option_clique"] == "True"]
+    clique = max(int(r["clique"]) for r in avec_clique
+                 if r["configuration"] == "propre")
+    graphique_contraintes(avec_clique, CARTES / "contraintes.png")
     tcl_k = lire(RESULTATS / "tcl_k.csv")
-    graphique_k(tcl_k, chi, CARTES / "conflits_k.png")
+    graphique_k(tcl_k, clique, CARTES / "conflits_k.png")
     tableau(lire_dimacs(), tcl, RESULTATS / "tableau.md")
     couleurs_officielles(tcl_k, chi, RESULTATS / "couleurs_officielles.md")
 
