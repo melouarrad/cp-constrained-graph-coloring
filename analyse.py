@@ -143,31 +143,38 @@ def graphique_k(lignes, clique, path):
         k, trouve = int(r["configuration"][2:]), int(r["conflits"])
         # Conflits inévitables rien que dans la clique.
         borne = max(int(r["borne_inf"]), clique_conflicts(clique, k))
-        ancien = points.get(k, (trouve, borne))
-        points[k] = min(trouve, ancien[0]), max(borne, ancien[1])
+        bas, haut, ancienne = points.get(k, (trouve, trouve, borne))
+        points[k] = min(trouve, bas), max(trouve, haut), max(borne, ancienne)
     ks = sorted(points, reverse=True)
-    trouves, bornes = zip(*(points[k] for k in ks))
+    trouves, pires, bornes = zip(*(points[k] for k in ks))
+    seeds = len({r["seed"] for r in lignes})
     m = int(lignes[0]["m"])
     fig, ax = figure("Moins de couleurs, plus de conflits sur le réseau TCL",
                      f"Paires de lignes en correspondance ayant la même couleur, "
-                     f"sur {m} ; {lignes[0]['limite_s'].removesuffix('.0')} s max par point",
+                     f"sur {m} ; {lignes[0]['limite_s'].removesuffix('.0')} s max par essai, "
+                     f"{seeds} seed{'s' if seeds > 1 else ''}",
                      (10, 5.4))
     ax.fill_between(ks, bornes, trouves, color=GRILLE, alpha=.55, lw=0)
     ax.plot(ks, trouves, color=ORANGE, lw=2, marker="o", ms=7, clip_on=False,
-            label="Meilleure solution trouvée")
+            label="Meilleure solution trouvée (chiffre)")
+    if pires != trouves:
+        ecarts = [(k, a, b) for k, a, b in zip(ks, trouves, pires) if a != b]
+        ax.vlines(*zip(*ecarts), color=ORANGE, lw=2)
+        ax.plot([e[0] for e in ecarts], [e[2] for e in ecarts], color=ORANGE, lw=0, marker="_", ms=12, mew=2,
+                label="Moins bon des seeds")
     ax.plot(ks, bornes, color=BLEU, lw=2, marker="o", ms=6, mfc="white", mew=2,
             clip_on=False, label="Borne inférieure prouvée")
-    for k, trouve in zip(ks, trouves):
-        ax.annotate(str(trouve), (k, trouve), (-6, 8), textcoords="offset points",
+    for k, trouve, pire in zip(ks, trouves, pires):
+        ax.annotate(str(trouve), (k, pire), (-6, 8), textcoords="offset points",
                     ha="center", color=ENCRE, fontsize=10)
     ax.set_xticks(ks)
     ax.tick_params(axis="x", pad=9)
     ax.invert_xaxis()
-    ax.set_ylim(0, max(trouves) * 1.1)
+    ax.set_ylim(0, max(pires) * 1.1)
     ax.grid(axis="y", color=GRILLE, lw=.8)
     ax.set_xlabel("Nombre de couleurs autorisées (K)", color=GRIS)
     ax.set_ylabel("Conflits", color=GRIS)
-    fig.legend(loc="upper left", bbox_to_anchor=(.012, .86), ncols=2,
+    fig.legend(loc="upper left", bbox_to_anchor=(.012, .86), ncols=3,
                frameon=False, labelcolor=GRIS)
     fig.tight_layout(rect=(0, 0, 1, .81))
     fig.subplots_adjust(top=.75)
@@ -281,7 +288,7 @@ def couleurs_officielles(tcl_k, chi, path):
               ligne_md(["", "Couleurs", "Conflits", "Part"]), "|---|---:|---:|---:|",
               ligne("Couleurs officielles", len(set(couleurs)), len(conflits)),
               ligne("CP-SAT, sans conflit", chi, 0),
-              ligne("CP-SAT, 12 couleurs", 12, k12), "",
+              ligne("CP-SAT, 12 couleurs (meilleur des seeds)", 12, k12), "",
               f"- Conflits officiels impliquant au moins un bus : {avec_bus} sur "
               f"{len(conflits)}.",
               "- Avec les mêmes couleurs réparties au hasard, on attendrait environ "

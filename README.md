@@ -26,8 +26,13 @@ différentes entre elles. Sans cette information, CP-SAT s'arrêtait à « au mo
 ### Combien de conflits avec moins de couleurs ?
 
 Avec 12 couleurs, il reste 25 conflits, soit 1,4 % des correspondances. Leur
-nombre augmente ensuite vite : 58 avec 9 couleurs, 140 avec 6. Pour 16 couleurs
-ou moins, ce sont les meilleures solutions trouvées, pas des minimums prouvés.
+nombre augmente ensuite vite : 58 avec 9 couleurs, 140 avec 6. Ce sont les
+meilleures solutions de 3 seeds, pas des minimums prouvés pour 16 couleurs ou
+moins.
+
+Les 3 seeds trouvent le même résultat jusqu'à 16 couleurs, puis s'écartent : de
+25 à 32 conflits avec 12 couleurs. En 60 s, CP-SAT ne trouve donc pas toujours
+aussi bien, et de meilleures solutions existent peut-être.
 
 ![Conflits selon le nombre de couleurs](cartes/conflits_k.png)
 
@@ -57,7 +62,7 @@ trouve aucune solution s'il ne part pas de DSATUR.
 |---|---:|---:|
 | Couleurs officielles TCL | 35 | 26 |
 | CP-SAT, sans conflit | 18 | 0 |
-| CP-SAT, 12 couleurs | 12 | 25 |
+| CP-SAT, 12 couleurs (meilleur de 3 seeds) | 12 | 25 |
 
 Les couleurs officielles viennent du champ `couleur_hex` des tracés TCL (détail
 dans [resultats/couleurs_officielles.md](resultats/couleurs_officielles.md)). Leurs
@@ -69,7 +74,7 @@ connues du public ou des teintes faciles à distinguer.
 
 - Une seule machine, et 60 s par essai : plus de temps pourrait améliorer les
   résultats non prouvés.
-- 3 seeds pour les contraintes et les DIMACS, un seul pour les conflits selon K.
+- 3 seeds seulement par configuration.
 - Les correspondances dépendent du regroupement des quais en stations (voir
   « Construire les instances »).
 - Le plus grand graphe testé a 450 sommets.

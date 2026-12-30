@@ -8,7 +8,7 @@ Un conflit = deux lignes en correspondance de même couleur, sur 1738 correspond
 |---|---:|---:|---:|
 | Couleurs officielles | 35 | 26 | 1,5 % |
 | CP-SAT, sans conflit | 18 | 0 | 0,0 % |
-| CP-SAT, 12 couleurs | 12 | 25 | 1,4 % |
+| CP-SAT, 12 couleurs (meilleur des seeds) | 12 | 25 | 1,4 % |
 
 - Conflits officiels impliquant au moins un bus : 26 sur 26.
 - Avec les mêmes couleurs réparties au hasard, on attendrait environ 51 conflits.
