@@ -1,5 +1,68 @@
 # Coloration du réseau TCL (CP-SAT)
 
+## Résultats et conclusions
+
+**Le réseau TCL complet (161 lignes, 1 738 correspondances) se colorie avec
+18 couleurs, et ce minimum est prouvé en moins de 2 s.**
+
+![Réseau TCL colorié avec 18 couleurs](cartes/carte_reelle.png)
+
+CP-SAT est lancé avec 8 workers et 60 s maximum par essai. Tous les chiffres
+sont dans [resultats/tableau.md](resultats/tableau.md).
+
+### Combien coûte chaque contrainte ?
+
+Seule la distance-2 (deux lignes qui en croisent une même troisième doivent
+être différentes) coûte des couleurs : 80 au lieu de 18. L'optimum n'est pas
+prouvé, mais il en faut au moins 70. Imposer des métros tous différents, ou au
+plus 9 lignes par couleur, n'ajoute aucune couleur.
+
+![Couleurs et temps selon la contrainte](cartes/contraintes.png)
+
+### Combien de conflits avec moins de couleurs ?
+
+Avec 12 couleurs, il reste 25 conflits, soit 1,4 % des correspondances. Leur
+nombre augmente ensuite vite : 58 avec 9 couleurs, 140 avec 6. Pour 16 couleurs
+ou moins, ce sont les meilleures solutions trouvées, pas des minimums prouvés.
+
+![Conflits selon le nombre de couleurs](cartes/conflits_k.png)
+
+### CP-SAT fait-il mieux que DSATUR ?
+
+Pas sur le TCL sans contrainte : DSATUR trouve déjà 18 couleurs, et CP-SAT
+apporte la preuve que c'est le minimum. Sur les 18 graphes DIMACS, CP-SAT partant
+de DSATUR utilise moins de couleurs que lui sur 8 graphes, et autant sur les 10
+autres. Il prouve l'optimum sur 12 ou 13 graphes selon le seed.
+
+La taille ne suffit pas à prévoir la difficulté : `le450_5a` (450 sommets) est
+résolu, alors que `queen8_8` (64 sommets) n'est pas prouvé en 60 s. Sur
+`DSJC250.5`, dense, CP-SAT reste à 36 couleurs pour un minimum connu de 28, et ne
+trouve aucune solution s'il ne part pas de DSATUR.
+
+![Résultats DIMACS, sans et avec départ DSATUR](cartes/benchmark.png)
+
+### Et les couleurs officielles ?
+
+| | Couleurs | Conflits |
+|---|---:|---:|
+| Couleurs officielles TCL | 35 | 26 |
+| CP-SAT, sans conflit | 18 | 0 |
+| CP-SAT, 12 couleurs | 12 | 25 |
+
+Les couleurs officielles viennent du champ `couleur_hex` des tracés TCL. Leurs
+26 conflits concernent tous au moins un bus. La comparaison a ses limites : le
+modèle ignore ce qui compte aussi pour un vrai réseau, comme garder des couleurs
+connues du public ou des teintes faciles à distinguer.
+
+### Limites
+
+- Une seule machine, et 60 s par essai : plus de temps pourrait améliorer les
+  résultats non prouvés.
+- 3 seeds pour les contraintes et les DIMACS, un seul pour les conflits selon K.
+- Les correspondances dépendent du regroupement des quais en stations (voir
+  « Construire les instances »).
+- Le plus grand graphe testé a 450 sommets.
+
 ## Lancer
 
     pip install -r requirements.txt
