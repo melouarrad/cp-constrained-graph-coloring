@@ -3,17 +3,25 @@
     python3 analyse.py
 
 Écrit cartes/contraintes.png, cartes/conflits_k.png et resultats/tableau.md.
+Avec les données TCL de donnees/ (voir README), écrit aussi
+resultats/couleurs_officielles.md.
 """
 import csv
+import json
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
 import matplotlib.pyplot as plt
 
+from graph_loader import load_instance
 from graphique_benchmark import BLEU, ENCRE, GRILLE, GRIS, ORANGE
 
 RESULTATS = Path("resultats")
 CARTES = Path("cartes")
+RESEAU = Path("donnees/tcl_complet.json")
+TRACES = [Path(f"donnees/sytral_tcl_sytral.tclligne{mode}_2_0_0.json")
+          for mode in ("mf", "tram", "bus")]
 NOMS = {"propre": "Sans contrainte", "all-different": "Métros différents",
         "distance2": "Distance-2"}
 
@@ -218,13 +226,69 @@ def tableau(dimacs, tcl, path):
     print("Créé :", path)
 
 
+def lire_couleurs_officielles():
+    """Ligne -> couleur_hex, d'après les tracés TCL."""
+    couleurs = {}
+    for path in TRACES:
+        for trace in json.loads(path.read_text(encoding="utf-8"))["features"]:
+            p = trace["properties"]
+            couleur = p["couleur_hex"].upper()
+            if couleurs.setdefault(p["ligne"], couleur) != couleur:
+                raise ValueError(f"{p['ligne']} : plusieurs couleurs officielles")
+    return couleurs
+
+
+def couleurs_officielles(tcl_k, chi, path):
+    """Compare les couleurs officielles aux solutions de CP-SAT."""
+    absents = [str(p) for p in [RESEAU, *TRACES] if not p.is_file()]
+    if absents:
+        print(f"Non recalculé : {path} (il manque {', '.join(absents)})")
+        return
+    inst = load_instance(RESEAU)
+    noms, modes, m = inst["node_names"], inst["node_modes"], len(inst["edges"])
+    officielles = lire_couleurs_officielles()
+    couleurs = [officielles[nom] for nom in noms]
+    conflits = [(i, j) for i, j in inst["edges"] if couleurs[i] == couleurs[j]]
+    avec_bus = sum("BUS" in (modes[i], modes[j]) for i, j in conflits)
+    # Mêmes couleurs, réparties au hasard entre les lignes.
+    n = len(noms)
+    hasard = m * sum(c * (c - 1) for c in Counter(couleurs).values()) / (n * (n - 1))
+    k12 = min(int(r["conflits"]) for r in tcl_k if r["configuration"] == "k=12")
+
+    def ligne(nom, k, c):
+        return ligne_md([nom, k, c, nombre(100 * c / m, 1) + " %"])
+
+    textes = ["# Couleurs officielles du réseau TCL", "",
+              "Généré par `python3 analyse.py`, d'après le champ `couleur_hex` des "
+              "tracés TCL.", "",
+              f"Un conflit = deux lignes en correspondance de même couleur, sur {m} "
+              "correspondances.", "",
+              ligne_md(["", "Couleurs", "Conflits", "Part"]), "|---|---:|---:|---:|",
+              ligne("Couleurs officielles", len(set(couleurs)), len(conflits)),
+              ligne("CP-SAT, sans conflit", chi, 0),
+              ligne("CP-SAT, 12 couleurs", 12, k12), "",
+              f"- Conflits officiels impliquant au moins un bus : {avec_bus} sur "
+              f"{len(conflits)}.",
+              "- Avec les mêmes couleurs réparties au hasard, on attendrait environ "
+              f"{hasard:.0f} conflits.",
+              "- Le compte porte sur les codes exacts : deux teintes presque "
+              "identiques comptent pour deux couleurs.", "",
+              "## Conflits des couleurs officielles", "",
+              ligne_md(["Ligne", "Ligne", "Couleur"]), "|---|---|---|"]
+    textes += [ligne_md([noms[i], noms[j], f"`{couleurs[i]}`"]) for i, j in conflits]
+    path.write_text("\n".join(textes) + "\n", encoding="utf-8")
+    print("Créé :", path)
+
+
 def main():
     tcl = lire(RESULTATS / "tcl_contraintes.csv")
     chi = min(int(r["couleurs"]) for r in tcl
               if r["configuration"] == "propre" and r["statut"] == "OPTIMAL")
     graphique_contraintes(tcl, CARTES / "contraintes.png")
-    graphique_k(lire(RESULTATS / "tcl_k.csv"), chi, CARTES / "conflits_k.png")
+    tcl_k = lire(RESULTATS / "tcl_k.csv")
+    graphique_k(tcl_k, chi, CARTES / "conflits_k.png")
     tableau(lire_dimacs(), tcl, RESULTATS / "tableau.md")
+    couleurs_officielles(tcl_k, chi, RESULTATS / "couleurs_officielles.md")
 
 
 if __name__ == "__main__":

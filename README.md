@@ -49,7 +49,8 @@ trouve aucune solution s'il ne part pas de DSATUR.
 | CP-SAT, sans conflit | 18 | 0 |
 | CP-SAT, 12 couleurs | 12 | 25 |
 
-Les couleurs officielles viennent du champ `couleur_hex` des tracés TCL. Leurs
+Les couleurs officielles viennent du champ `couleur_hex` des tracés TCL (détail
+dans [resultats/couleurs_officielles.md](resultats/couleurs_officielles.md)). Leurs
 26 conflits concernent tous au moins un bus. La comparaison a ses limites : le
 modèle ignore ce qui compte aussi pour un vrai réseau, comme garder des couleurs
 connues du public ou des teintes faciles à distinguer.
@@ -155,7 +156,9 @@ départ. Incompatible avec `--k` et `--min-gap`.
 
 `analyse.py` lit les CSV de `resultats/` et écrit `cartes/contraintes.png` (coût
 des contraintes), `cartes/conflits_k.png` (conflits selon K) et le tableau
-principal, [resultats/tableau.md](resultats/tableau.md).
+principal, [resultats/tableau.md](resultats/tableau.md). Si les données TCL sont
+dans `donnees/`, il recalcule aussi
+[resultats/couleurs_officielles.md](resultats/couleurs_officielles.md).
 
 ## Données TCL réelles (non versionnées)
 
